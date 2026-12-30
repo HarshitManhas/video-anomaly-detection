@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+ped2.tar.gz
+*.tar.part
+review.*
+ped2_results.zip
+Ped2_explorer.html
+results/
+.env
+.DS_Store
