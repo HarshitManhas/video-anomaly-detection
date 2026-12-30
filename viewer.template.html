@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ped2 · Frame review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f181e;color:#edf5f5;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;--green:#74e0c0;--red:#ff997b;--faded:#abbdc8;--line:#33444e}main{max-width:1110px;margin:auto;padding:30px 25px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}h1{font-size:clamp(29px,4vw,42px);margin:4px 0 12px;letter-spacing:-.04em;line-height:1.2}h2{font-size:18px;margin:0 0 10px}p{color:var(--faded);margin:6px 0 12px}label,.eyebrow{font:600 12px/1.5 ui-monospace,monospace;color:var(--green);letter-spacing:1.4px;text-transform:uppercase}label{display:block;color:var(--faded);margin-bottom:4px}button,select{padding:9px 13px;border:1px solid #435965;background:#20333f;border-radius:7px;color:#f5fafa;font-size:15px;font-weight:550;cursor:pointer}button:hover{background:#324951}#play{color:#11212b;background:var(--green);width:84px}input{width:100%;accent-color:var(--green);margin:0;cursor:pointer}.controls{display:flex;gap:14px}section{border-radius:14px;border:1px solid var(--line);background:#17252e;padding:19px}.layout{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin:18px 0}.stage{position:relative;aspect-ratio:1.5;overflow:hidden;border-radius:7px}.stage img{width:100%;display:block}#box{position:absolute;border:2px solid var(--green);width:16.6667%;height:25%;box-shadow:0 0 0 1px #0005}#stat{font-size:16px;font-weight:bold}.mini{font-size:13px;color:var(--faded)}.player{margin-top:12px;display:flex;gap:7px;align-items:center}#count{white-space:nowrap;font:13px monospace}hr{border:none;border-top:1px solid var(--line);margin:18px 0}.big{font-size:32px;letter-spacing:-1px;font-weight:650}.numbers{display:grid;grid-template-columns:1fr 1fr;gap:10px}#chart{display:block;width:100%;height:132px;cursor:crosshair;margin:8px 0}#track{height:9px;margin-bottom:8px;width:100%;border-radius:2px}.alert{color:var(--red)}.good{color:var(--green)}table{width:100%;text-align:right;border-collapse:collapse}th,td{padding:9px 7px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--faded)}th:first-child,td:first-child{text-align:left}tr.on{background:#1a393c;color:var(--green)}footer{color:var(--faded);margin:20px 0;font-size:13px}.tight{margin:0}.leg{display:flex;gap:14px;flex-wrap:wrap}a{color:var(--green)}@media(max-width:790px){main{padding:18px 12px}.layout{grid-template-columns:1fr}section{padding:13px}th,td{font-size:12px;padding:7px 3px}.player button{padding:8px}#play{width:62px}#count{font-size:12px}}
+</style>
+<main>
+<header><div><div class="eyebrow">02 &nbsp; / &nbsp; UCSD Ped2</div><h1>Video anomaly review</h1></div>
+<div class="controls"><div><label for="clip">Test clip</label><select id="clip"></select></div><div><label for="method">Method</label><select id="method"></select></div></div></header>
+<p>Compare the forecast with the observed frame. Explore clip 02 for a strong response and clip 12 for a misleading one.</p>
+<div class="layout">
+<section>
+<div class="row" style="margin-bottom:10px"><div id="stat"></div><div class="mini" id="truth"></div></div>
+<div class="stage"><img id="image" alt="Ped2 walkway frame"><div id="box"></div></div>
+<div class="player"><button id="play">Play</button><button id="prev" aria-label="Previous frame">‹</button><button id="next" aria-label="Next frame">›</button><input type="range" id="time" min="0" aria-label="Frame"><span id="count"></span></div>
+<p class="mini tight" style="margin-top:10px">The box shows the highest-scoring cell in this frame. Alerts use a five-frame trailing average. The box is a rough guide to the error location.</p>
+</section>
+<section>
+<div class="row"><h2 class="tight">Anomaly score</h2><button id="peak">Jump to peak</button></div>
+<canvas id="chart" width="800" height="264" aria-label="Frame scores relative to the original threshold"></canvas>
+<div id="track"></div>
+<div class="leg mini"><span class="good">━ Score</span><span>┄ Cutoff</span><span class="alert">▬ Labeled anomaly</span></div>
+<hr>
+<div class="row"><label for="factor">Cutoff multiplier</label><strong id="value"></strong></div>
+<input type="range" min="0.25" max="4" step="0.05" value="1" id="factor">
+<p class="mini">1× uses the 95th percentile of two normal calibration clips. Change the cutoff to explore how many alerts you would get.</p>
+<div class="row"><button id="reset">Reset to 1×</button><span class="mini">Across all 12 test clips</span></div>
+<div class="numbers"><div><div class="big good" id="recall"></div><span class="mini" id="tp"></span></div><div><div class="big alert" id="fpr"></div><span class="mini" id="fp"></span></div></div>
+</section></div>
+<section><h2>Test results · 1,938 scored frames</h2>
+<table><thead><tr><th>Method</th><th>AUROC</th><th>AP</th><th>Recall</th><th>False alarms</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="mini">AUROC and average precision measure ranking. Recall and the normal-frame false alarm rate change with the multiplier. Each model has its own calibrated cutoff. The first six frames of every clip provide context and are omitted. Anomalies account for 82.9% of scored frames.</p></section>
+<footer>Offline learning demo · Saved CNN forecasts and motion baseline · Preview playback at 12 fps. The reference labels describe unusual activity in this specific walkway scene. A high score alone cannot establish danger.<br>Source · Mahadevan et al., <em>Anomaly Detection in Crowded Scenes</em>, CVPR 2010 · <a href="https://www.svcl.ucsd.edu/projects/anomaly/">UCSD dataset</a></footer>
+</main>
+<script>
+const D=/*PAYLOAD*/, $=id=>document.getElementById(id),pct=x=>(100*x).toFixed(1)+'%';
+let timer,clip,model,frame,cut;
+$('clip').innerHTML=D.clips.map((c,i)=>'<option value="'+i+'">Clip '+String(i+1).padStart(2,'0')+'</option>').join('');
+$('method').innerHTML=D.methods.map(m=>'<option>'+m+'</option>').join('');
+$('clip').value=1;$('method').value='Mamba';
+function draw(){
+ const cv=$('chart'),ctx=cv.getContext('2d'),w=cv.width,h=cv.height,a=clip.ratios[model],max=Math.max(...a,cut)*1.1;
+ const x=i=>i*(w-1)/(a.length-1),y=v=>h-3-(h-6)*v/max;
+ ctx.clearRect(0,0,w,h);ctx.lineWidth=2;ctx.strokeStyle='#3a505e';
+ for(let k=0;k<5;k++){ctx.beginPath();ctx.moveTo(0,k*h/4);ctx.lineTo(w,k*h/4);ctx.stroke()}
+ ctx.strokeStyle='#dbecf6';ctx.setLineDash([9,8]);ctx.beginPath();ctx.moveTo(0,y(cut));ctx.lineTo(w,y(cut));ctx.stroke();ctx.setLineDash([]);
+ ctx.lineWidth=4;ctx.strokeStyle='#74e0c0';ctx.beginPath();a.forEach((v,i)=>ctx.lineTo(x(i),y(v)));ctx.stroke();
+ ctx.lineWidth=2;ctx.strokeStyle='white';ctx.beginPath();ctx.moveTo(x(frame),0);ctx.lineTo(x(frame),h);ctx.stroke();
+ ctx.fillStyle='white';ctx.beginPath();ctx.arc(x(frame),y(a[frame]),7,0,2*Math.PI);ctx.fill();
+}
+function show(i){
+ frame=Math.max(0,Math.min(i,clip.labels.length-1));$('time').value=frame;
+ const p=clip.patch[model][frame],r=clip.ratios[model][frame],alarm=r>cut;
+ $('image').src='data:image/jpeg;base64,'+clip.images[frame];
+ $('box').style.left=(p%6)*100/6+'%';$('box').style.top=Math.floor(p/6)*25+'%';
+ $('box').style.borderColor=alarm?'#ff795a':'#55edba';
+ $('stat').textContent=(alarm?'Alert':'Below cutoff')+' · '+r.toFixed(2)+'×';
+ $('stat').className=alarm?'alert':'good';
+ $('truth').textContent='Label · '+(clip.labels[frame]?'Anomaly':'Normal');
+ $('count').textContent=(frame+7)+' / '+(clip.labels.length+6);draw()
+}
+function metrics(){
+ cut=+$('factor').value;$('value').textContent=cut.toFixed(2)+'×';
+ $('rows').innerHTML=D.methods.map(m=>{
+ let tp=0,fp=0,pos=0,neg=0;
+ for(const c of D.clips)c.labels.forEach((l,i)=>{const hit=c.ratios[m][i]>cut;if(l){pos++;tp+=hit}else{neg++;fp+=hit}});
+ if(m===model){$('recall').textContent=pct(tp/pos);$('tp').textContent=tp+' / '+pos+' detected';$('fpr').textContent=pct(fp/neg);$('fp').textContent=fp+' / '+neg+' false alarms'}
+ return '<tr class="'+(m===model?'on':'')+'"><td>'+m+'</td><td>'+D.metrics[m].AUROC.toFixed(3)+'</td><td>'+D.metrics[m].AP.toFixed(3)+'</td><td>'+pct(tp/pos)+'</td><td>'+pct(fp/neg)+'</td></tr>'
+ }).join('');
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function change(reset){
+ stop();clip=D.clips[+$('clip').value];model=$('method').value;
+ $('time').max=clip.labels.length-1;
+ const a=clip.labels,start=a.indexOf(1)*100/a.length,end=(a.lastIndexOf(1)+1)*100/a.length;
+ $('track').style.background='linear-gradient(to right,#354852 '+start+'%,#ff997b '+start+'% '+end+'%,#354852 '+end+'%)';
+ metrics();show(reset?Math.max(0,a.indexOf(1)-12):frame)
+}
+$('clip').onchange=()=>change(true);$('method').onchange=()=>change(false);
+$('time').oninput=e=>show(+e.target.value);$('next').onclick=()=>show(frame+1);$('prev').onclick=()=>show(frame-1);
+$('factor').oninput=()=>{metrics();show(frame)};$('reset').onclick=()=>{$('factor').value=1;metrics();show(frame)};
+$('peak').onclick=()=>{stop();let a=clip.ratios[model];show(a.indexOf(Math.max(...a)))};
+$('chart').onclick=e=>show(Math.round(e.offsetX/$('chart').clientWidth*(clip.labels.length-1)));
+$('play').onclick=()=>{if(timer){stop();return}if(frame===clip.labels.length-1)show(0);$('play').textContent='Pause';timer=setInterval(()=>{if(frame>=clip.labels.length-1)stop();else show(frame+1)},1000/12)};
+change(true);
+</script></html>
