@@ -2,9 +2,15 @@
 
 **How well can a model trained on ordinary pedestrian traffic recognize a surprising frame?**
 
-[Run in Google Colab](https://colab.research.google.com/github/HarshitManhas/video-anomaly-detection/blob/main/Project_2_Ped2.ipynb) · [Architecture](#architecture) · [Reference results](#reference-results) · [Run locally](#run-locally) · [Try the viewer](#try-the-viewer)
+[Open the live dashboard](https://ped2-anomaly-lab.vercel.app/) · [Run in Google Colab](https://colab.research.google.com/github/HarshitManhas/video-anomaly-detection/blob/main/Project_2_Ped2.ipynb) · [Architecture](#architecture) · [Reference results](#reference-results) · [Run locally](#run-locally) · [Try the viewer](#try-the-viewer)
 
 In test clip 02, a cyclist crosses a pedestrian walkway. The highest Mamba score in the reference run occurs at frame 170, inside the annotated event. In clip 12, the highest score comes at frame 32, well before the event begins at frame 88. These clips show why a forecast error needs interpretation.
+
+## Live dashboard
+
+[Explore all 12 test clips](https://ped2-anomaly-lab.vercel.app/). The public demo plays motion maps derived from changes between frames. Brighter cells indicate more movement. The outline shows the largest current error for the selected method. Use **Jump to peak** to compare clips 02 and 12. Change the cutoff to see how the false alarm rate and recall change.
+
+The site serves precomputed results. [Download weights and results](https://ped2-anomaly-lab.vercel.app/results.zip) and extract the archive in the project root to use the prediction script without training. The ZIP includes the CNN, all four temporal models, thresholds and per-frame scores. The [live metrics](https://ped2-anomaly-lab.vercel.app/metrics.csv) come from the site's own CPU training run and may differ slightly from the earlier reference experiment below. The offline viewer uses the original footage from the separately downloaded dataset.
 
 ## Google Colab
 
@@ -72,7 +78,7 @@ python -m unittest -v
 python viewer.py
 ```
 
-On Windows use `.venv/Scripts/Activate.ps1` in PowerShell. Train before running the tests, viewer or prediction script. The five tests check target timing, absence of future-frame leakage, minimum clip length, reported metrics and replay of all scored frames. The replay test requires the archive downloaded by training. The reference run used two CPU threads. Device and library differences may affect results.
+On Windows use `.venv/Scripts/Activate.ps1` in PowerShell. Train first or extract the live results ZIP before running the tests, viewer or prediction script. The five tests check target timing, absence of future-frame leakage, minimum clip length, reported metrics and replay of all scored frames. The replay test requires the archive downloaded by training. The reference run used two CPU threads. Device and library differences may affect results.
 
 ## Try the viewer
 
